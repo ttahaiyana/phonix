@@ -1,0 +1,866 @@
+basePath: /phonix/v1
+definitions:
+  dto.Address:
+    properties:
+      apartment:
+        description: Apartment number
+        maxLength: 32
+        type: string
+      city:
+        description: City name
+        maxLength: 64
+        type: string
+      house:
+        description: House number
+        maxLength: 16
+        type: string
+      id:
+        description: Address ID
+        minimum: 1
+        type: integer
+      street:
+        description: Streer name
+        maxLength: 64
+        type: string
+    type: object
+  dto.CartItemReq:
+    properties:
+      product_id:
+        description: Product ID
+        type: integer
+      quantity:
+        description: Quantity to add
+        minimum: 1
+        type: integer
+    type: object
+  dto.LoginRequest:
+    properties:
+      email:
+        description: User email
+        type: string
+      password:
+        description: User password
+        minLength: 8
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.OrderItemReq:
+    properties:
+      product_id:
+        description: Product ID
+        type: integer
+      quantity:
+        description: Quantity
+        minimum: 1
+        type: integer
+    required:
+    - product_id
+    type: object
+  dto.OrderReq:
+    properties:
+      cart_items:
+        description: Items in order
+        items:
+          $ref: '#/definitions/dto.CartItemReq'
+        minItems: 1
+        type: array
+      new_address:
+        allOf:
+        - $ref: '#/definitions/dto.Address'
+        description: Delivery address
+    required:
+    - cart_items
+    - new_address
+    type: object
+  dto.Product:
+    properties:
+      brand:
+        maxLength: 64
+        minLength: 2
+        type: string
+      color:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      is_favorite:
+        type: boolean
+      name:
+        maxLength: 128
+        minLength: 2
+        type: string
+      price:
+        type: number
+      screen_size:
+        maximum: 7
+        minimum: 4
+        type: number
+      stock:
+        type: integer
+      storage:
+        type: string
+    required:
+    - brand
+    - color
+    - name
+    - price
+    - screen_size
+    - stock
+    - storage
+    type: object
+  dto.Profile:
+    properties:
+      email:
+        type: string
+      firstname:
+        type: string
+      lastname:
+        type: string
+      phone:
+        type: string
+    required:
+    - email
+    - phone
+    type: object
+  dto.RegisterRequest:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      role:
+        enum:
+        - admin
+        - customer
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    - password
+    - phone
+    - role
+    type: object
+  dto.UpdateProduct:
+    properties:
+      brand:
+        maxLength: 64
+        minLength: 2
+        type: string
+      color:
+        type: string
+      description:
+        type: string
+      image_url:
+        type: string
+      name:
+        maxLength: 128
+        minLength: 2
+        type: string
+      price:
+        type: number
+      screen_size:
+        maximum: 7
+        minimum: 4
+        type: number
+      stock:
+        type: integer
+      storage:
+        type: string
+    required:
+    - brand
+    - color
+    - name
+    - price
+    - screen_size
+    - stock
+    - storage
+    type: object
+  dto.UpdateQuantityRequest:
+    properties:
+      quantity:
+        minimum: 1
+        type: integer
+    type: object
+  middleware.APIResponse:
+    description: Unified format for all API responses (success or error)
+    properties:
+      code:
+        type: integer
+      data: {}
+      error: {}
+      success:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API для магазина Phonix
+  title: Phonix API
+  version: "1.0"
+paths:
+  /admin/products:
+    post:
+      consumes:
+      - application/json
+      description: Adds a new product to the catalog
+      parameters:
+      - description: Product data
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/dto.Product'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Product created successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add a new product
+      tags:
+      - Admin
+  /admin/products/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes product from catalog by ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product deleted successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete a product
+      tags:
+      - Admin
+    patch:
+      consumes:
+      - application/json
+      description: Updates product fields by ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Fields to update
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProduct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product updated successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update a product
+      tags:
+      - Admin
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Logs in user and returns access and refresh tokens
+      parameters:
+      - description: User login data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User logged in successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      summary: User login
+      tags:
+      - Auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Refreshes the user's access token using a valid refresh token
+      parameters:
+      - description: Bearer {refresh_token}
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token refreshed successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      summary: Refresh access token
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user account with email and password
+      parameters:
+      - description: User registration data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User registered successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      summary: Register a new user
+      tags:
+      - Auth
+  /cart/:
+    get:
+      description: Retrieves all items for the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cart items retrieved successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid user
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get all items in the cart
+      tags:
+      - Cart
+    post:
+      consumes:
+      - application/json
+      description: Adds a product with quantity to the user's cart
+      parameters:
+      - description: Product ID and quantity
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OrderItemReq'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Item added to cart successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add item to cart
+      tags:
+      - Cart
+  /cart/clear:
+    post:
+      description: Removes all items from the user's cart
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cart cleared successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear all items in the cart
+      tags:
+      - Cart
+  /cart/items/{id}:
+    delete:
+      description: Deletes a specific product from the user's cart
+      parameters:
+      - description: Item ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Item removed successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove item from cart
+      tags:
+      - Cart
+    patch:
+      consumes:
+      - application/json
+      description: Updates the quantity of a specific product in the user's cart
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: New quantity
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateQuantityRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Quantity updated successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update quantity of an item
+      tags:
+      - Cart
+  /catalog/:
+    get:
+      consumes:
+      - application/json
+      description: Returns a paginated list of products, optionally filtered
+      parameters:
+      - description: Number of products per page
+        in: query
+        name: limit
+        type: integer
+      - description: Offset for pagination
+        in: query
+        name: offset
+        type: integer
+      - description: Filter by product name
+        in: query
+        name: name
+        type: string
+      - description: Filter by category
+        in: query
+        name: category
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Products retrieved successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      summary: List products
+      tags:
+      - Catalog
+  /catalog/{id}:
+    get:
+      description: Retrieves a single product by its ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product retrieved successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      summary: Get product by ID
+      tags:
+      - Catalog
+  /catalog/{id}/favorite:
+    delete:
+      description: Removes a product from the authenticated user's favorites list
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Item removed successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "404":
+          description: Item not found
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove product from favorites
+      tags:
+      - Favorites
+    post:
+      consumes:
+      - application/json
+      description: Adds a product to the authenticated user's favorites list
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Item added successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add product to favorites
+      tags:
+      - Favorites
+  /catalog/search:
+    get:
+      description: Returns products matching the search query
+      parameters:
+      - description: Search term
+        in: query
+        name: search
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Products retrieved successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Server error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      summary: Search products by name
+      tags:
+      - Catalog
+  /favorites/:
+    get:
+      description: Returns all favorite products for the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Favorites retrieved successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: User ID not found or invalid
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Database error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get user's favorite products
+      tags:
+      - Favorites
+  /order/:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new order for the authenticated user
+      parameters:
+      - description: Order data
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OrderReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Order created successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: User ID invalid or request invalid
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Database error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create a new order
+      tags:
+      - Orders
+  /order/{id}:
+    get:
+      description: Returns the details of a specific order for the authenticated user
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Order retrieved successfully
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: User ID or Order ID invalid
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "404":
+          description: Order not found
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Database error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a specific order
+      tags:
+      - Orders
+  /profile/:
+    get:
+      description: Returns profile information of the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get current user profile
+      tags:
+      - Profile
+    patch:
+      consumes:
+      - application/json
+      description: Updates profile fields (firstname, lastname, email, phone) of the
+        authenticated user
+      parameters:
+      - description: Profile fields to update
+        in: body
+        name: profile
+        required: true
+        schema:
+          $ref: '#/definitions/dto.Profile'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/middleware.APIResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update current user profile
+      tags:
+      - Profile
+schemes:
+- http
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

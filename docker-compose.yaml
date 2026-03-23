@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    container_name: phonix_app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  db:
+    image: postgres:18-alpine
+    container_name: phonix_db
+    environment:
+      - POSTGRES_DB=phonix
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=3360900
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d phonix" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:
